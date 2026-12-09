@@ -1,173 +1,193 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" href="https://linupapp.de/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="https://linupapp.de/apple-touch-icon.png">
-<meta name="theme-color" content="#F2F2F7">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Linup 💬</title>
+<meta name="theme-color" content="#f2f2f7">
+<title>Gefällt dir Linup?</title>
+<link rel="icon" href="/favicon.svg">
 <style>
-  :root{--bg:#F2F2F7;--card:#FFFFFF;--ink:#000;--soft:rgba(60,60,67,0.60);--line:rgba(60,60,67,0.18);--muted:#E9E9EF;}
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4;padding:28px 16px 48px;}
-  /* Koreanisch bricht sonst mitten im Wort um; Japanisch nach Sinnabschnitten, wo der Browser es kann. */
-  :lang(ko){word-break:keep-all;overflow-wrap:break-word;}
-  :lang(ja){word-break:auto-phrase;}
-  .wrap{max-width:520px;margin:0 auto;}
-  .kopf{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
-  .kopf img{width:36px;height:36px;border-radius:9px;}
-  .kopf b{font-size:18px;}
-  h1{font-size:28px;font-weight:800;letter-spacing:-0.5px;line-height:1.15;margin-bottom:6px;}
-  .lead{color:var(--soft);font-size:15px;margin-bottom:22px;}
-  .frage{background:var(--card);border-radius:16px;padding:18px 16px;margin-bottom:12px;}
-  .frage h2{font-size:17px;font-weight:700;margin-bottom:10px;}
-  .frage .hinweis{margin-top:-6px;}
-  .frage .hinweis{font-size:13px;color:var(--soft);margin-bottom:12px;}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;}
-  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 14px;font-size:15px;font-weight:500;color:var(--ink);cursor:pointer;font-family:inherit;}
-  .chip[aria-pressed="true"]{background:#000;color:#fff;border-color:#000;}
-  .skala{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;}
-  .skala .chip{padding:10px 0;text-align:center;border-radius:10px;font-variant-numeric:tabular-nums;}
-  .skala-text{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-top:6px;}
-  textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:15px;resize:vertical;background:#fff;}
-  .senden{width:100%;margin-top:8px;padding:16px;border:0;border-radius:14px;background:#000;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer;}
-  .senden:disabled{background:#C7C7CC;cursor:default;}
-  .fehler{color:#C4161C;font-size:14px;margin-top:10px;text-align:center;min-height:20px;}
-  .danke{display:none;text-align:center;padding:60px 8px;}
-  .danke h1{margin-bottom:10px;}
-  .danke p{color:var(--soft);font-size:16px;}
-  .bewerten{margin-top:28px;background:#fff;border-radius:16px;padding:18px 16px;text-align:start;}
-  .bewerten p{font-size:15px;color:var(--ink);margin-bottom:6px;}
-  .bewerten .senden{display:block;text-align:center;text-decoration:none;margin-top:10px;}
-  .extra{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--muted);font-size:14px;color:var(--ink);}
-  .fuss{margin-top:22px;font-size:12.5px;color:var(--soft);text-align:center;}
-  .fuss a{color:var(--soft);}
+/* Umfrage v3 (Lucas 09.12.2026, Entwurf in Claude Design „Linup Umfrage neu“).
+   Gefällt dir Linup? Ja oder Nein, ein freies Feld, wie oft, Danke mit Bitte um Bewertung.
+   Andere Sprachen laufen bis zur Übersetzung über /umfrage/alt/. */
+:root{--grund:#f2f2f7;--flaeche:#fff;--tinte:#000;--leise:#6c6c70;--linie:#e5e5ea}
+*{box-sizing:border-box}
+/* Die Seite steht fest: kein Scrollen, kein Nachfedern (Lucas 09.12.2026). */
+html,body{position:fixed;inset:0;margin:0;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{background:var(--grund);color:var(--tinte);font-family:-apple-system,"SF Pro Text",BlinkMacSystemFont,system-ui,Roboto,sans-serif}
+a{color:var(--tinte);text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.seite{position:absolute;inset:0;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 22px);max-width:480px;margin:0 auto}
+.seite.an{display:flex}
+.kopf{display:flex;align-items:center;gap:12px;height:40px;flex:none}
+.zurueck{width:40px;height:40px;border-radius:999px;background:var(--flaeche);border:0;display:flex;align-items:center;justify-content:center;flex:none}
+.balken{flex:1;height:6px;border-radius:9px;background:var(--linie);overflow:hidden}
+.balken i{display:block;height:100%;background:var(--tinte);border-radius:9px;transition:width .35s ease}
+h1{margin:0;font-weight:800;letter-spacing:-.6px;line-height:1.12;font-size:clamp(26px,7.6vw,30px)}
+.leise{color:var(--leise)}
+.knopf{height:58px;border-radius:999px;border:0;background:var(--tinte);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;flex:none;width:100%}
+.knopf.weiss{background:var(--flaeche);color:var(--tinte);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.still{height:44px;border:0;background:none;font-size:16px;font-weight:600;color:var(--leise);flex:none}
+.feld{margin-top:18px;height:clamp(96px,16vh,140px);flex:none;border:0;border-radius:22px;background:var(--flaeche);padding:16px 18px;font-size:17px;line-height:1.4;font-family:inherit;color:var(--tinte);resize:none;outline:none;width:100%}
+.feld:focus{box-shadow:0 0 0 2px var(--tinte)}
+.mikro{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--leise)}
+.collage{position:relative;height:min(300px,38vh);flex:none;margin-top:10px}
+.collage img{position:absolute;object-fit:cover;border-radius:28px;box-shadow:0 18px 40px rgba(0,0,0,.14)}
+.collage .a{left:2%;top:13%;width:44%;height:70%;transform:rotate(-7deg)}
+.collage .b{right:2%;top:6%;width:44%;height:70%;transform:rotate(6deg)}
+.collage .c{left:26%;top:22%;width:42%;height:66%;transform:rotate(-1deg);border:4px solid #fff;box-shadow:0 22px 50px rgba(0,0,0,.18)}
+.collage .s{left:calc(50% - 32px);bottom:-6px;width:64px;height:64px;border-radius:15px;box-shadow:0 10px 24px rgba(0,0,0,.22);object-fit:contain}
+.mitte{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:10px}
+.mitte h1{font-size:clamp(30px,8.6vw,34px)}
+.mitte p{margin:0;font-size:17px}
+.knoepfe{display:flex;flex-direction:column;gap:12px;flex:none}
+.gruss{display:flex;align-items:center;gap:14px;margin-top:clamp(16px,4vh,34px);flex:none}
+.gruss img{width:56px;height:56px;border-radius:999px;object-fit:cover;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.gruss b{font-size:17px}
+.titel{margin-top:clamp(14px,2.6vh,22px)}
+.mail{margin-top:18px;font-size:15px;font-weight:700}
+.mailfeld{margin-top:8px;height:54px;border-radius:999px;background:var(--flaeche);display:flex;align-items:center;gap:10px;padding:0 18px;flex:none}
+.mailfeld input{flex:1;min-width:0;border:0;background:transparent;font-size:17px;font-family:inherit;color:var(--tinte);outline:none}
+.mailhinweis{margin:8px 4px 0;font-size:13px;color:var(--leise)}
+.rest{flex:1;min-height:12px}
+.zeilen{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.zeile{height:60px;border-radius:18px;background:var(--flaeche);border:2px solid transparent;display:flex;align-items:center;padding:0 20px;font-size:17px;font-weight:600;text-align:left;width:100%}
+.zeile.an{border-color:var(--tinte)}
+#danke{padding-top:0}
+.fotos{position:relative;height:min(380px,42vh);margin:0 -24px;flex:none;overflow:hidden}
+.fotos .raster{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px}
+.fotos .raster img{width:100%;height:100%;object-fit:cover;display:block}
+.fotos .verlauf{position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(to bottom,rgba(242,242,247,0),var(--grund))}
+.herz{position:absolute;left:50%;top:34%;width:96px;height:96px;margin-left:-48px;border-radius:999px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 16px 40px rgba(0,0,0,.18)}
+.dankekopf{text-align:center;margin-top:-18px;position:relative}
+.dankekopf h1{font-size:clamp(28px,8.6vw,34px)}
+.dankekopf p{margin:8px 0 0;font-size:17px}
+.pillen{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:clamp(12px,2.4vh,22px)}
+.pille{background:#fff;border-radius:999px;padding:8px 11px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;white-space:nowrap}
+.bitte{margin:clamp(12px,2.4vh,20px) 8px 0;text-align:center;font-size:17px;line-height:1.4}
+.klein{margin:12px 0 0;text-align:center;font-size:14px;color:var(--leise)}
+.klein a{font-weight:700;color:var(--tinte)}
+.fehler{min-height:20px;margin:8px 0 0;text-align:center;font-size:14px;color:#c4281c}
+@media (max-height:640px){.collage{height:34vh}.fotos{height:30vh}.herz{width:80px;height:80px;margin-left:-40px;top:28%}.dankekopf h1{font-size:26px}.bitte{font-size:16px}.feld{height:88px}.zeile{height:52px}.gruss{margin-top:12px}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="kopf"><img src="/apple-touch-icon.png" alt=""><b>Linup</b></div>
 
-  <form id="form" novalidate>
-    <h1><span data-t="titel"></span> 💬</h1>
-    <p class="lead"><span data-t="lead"></span> 🙌</p>
-
-    <section class="frage" data-feld="nutzung" data-art="eins">
-      <h2>📅 <span data-t="f_nutzung"></span></h2>
-      <div class="chips">
-        <button type="button" class="chip" data-wert="taeglich">🔥 <span data-t="n_taeglich"></span></button>
-        <button type="button" class="chip" data-wert="woche">📆 <span data-t="n_woche"></span></button>
-        <button type="button" class="chip" data-wert="selten">🐢 <span data-t="n_selten"></span></button>
-        <button type="button" class="chip" data-wert="nicht_mehr">💤 <span data-t="n_nicht_mehr"></span></button>
-      </div>
-    </section>
-
-    <section class="frage" data-feld="hindernis" data-art="mehr">
-      <h2>🤔 <span data-t="f_hindernis"></span></h2>
-      <p class="hinweis" data-t="mehrere"></p>
-      <div class="chips">
-        <button type="button" class="chip" data-wert="dauert">⏳ <span data-t="h_dauert"></span></button>
-        <button type="button" class="chip" data-wert="werte_falsch">❌ <span data-t="h_werte_falsch"></span></button>
-        <button type="button" class="chip" data-wert="vergessen">🙈 <span data-t="h_vergessen"></span></button>
-        <button type="button" class="chip" data-wert="ziel_passt_nicht">🎯 <span data-t="h_ziel"></span></button>
-        <button type="button" class="chip" data-wert="keine_motivation">😴 <span data-t="h_motivation"></span></button>
-        <button type="button" class="chip" data-wert="nichts">👍 <span data-t="h_nichts"></span></button>
-      </div>
-    </section>
-
-    <section class="frage" data-feld="vorher" data-art="mehr">
-      <h2>📱 <span data-t="f_vorher"></span></h2>
-      <p class="hinweis" data-t="mehrere"></p>
-      <div class="chips">
-        <button type="button" class="chip" data-wert="yazio">🥗 Yazio</button>
-        <button type="button" class="chip" data-wert="myfitnesspal">💪 MyFitnessPal</button>
-        <button type="button" class="chip" data-wert="calai">📸 Cal AI</button>
-        <button type="button" class="chip" data-wert="fddb">📊 FDDB</button>
-        <button type="button" class="chip" data-wert="loseit">⚖️ Lose It!</button>
-        <button type="button" class="chip" data-wert="andere">📲 <span data-t="v_andere"></span></button>
-        <button type="button" class="chip" data-wert="keine">🆕 <span data-t="v_keine"></span></button>
-      </div>
-    </section>
-
-    <section class="frage" data-feld="fehlt" data-art="drei">
-      <h2>✨ <span data-t="f_fehlt"></span></h2>
-      <p class="hinweis" data-t="bis3"></p>
-      <div class="chips">
-        <button type="button" class="chip" data-wert="fasten">⏰ <span data-t="x_fasten"></span></button>
-        <button type="button" class="chip" data-wert="lebensmittel">🛒 <span data-t="x_lebensmittel"></span></button>
-        <button type="button" class="chip" data-wert="rezepte">🍳 <span data-t="x_rezepte"></span></button>
-        <button type="button" class="chip" data-wert="essensplaene">🗓️ <span data-t="x_plaene"></span></button>
-        <button type="button" class="chip" data-wert="abends">🌙 <span data-t="x_abends"></span></button>
-        <button type="button" class="chip" data-wert="zunehmen">🏋️ <span data-t="x_zunehmen"></span></button>
-        <button type="button" class="chip" data-wert="makros">🥩 <span data-t="x_makros"></span></button>
-        <button type="button" class="chip" data-wert="fortschritt">📈 <span data-t="x_fortschritt"></span></button>
-        <button type="button" class="chip" data-wert="foto">🔍 <span data-t="x_foto"></span></button>
-      </div>
-      <p class="extra"><span data-t="extra"></span> 💡 <b data-t="f_wunsch"></b></p>
-    </section>
-
-    <section class="frage" data-feld="empfehlung" data-art="eins">
-      <h2>⭐ <span data-t="f_empfehlung"></span></h2>
-      <div class="chips skala" id="skala" dir="ltr"></div>
-      <div class="skala-text" dir="ltr"><span data-t="skala_min"></span><span data-t="skala_max"></span></div>
-    </section>
-
-    <section class="frage">
-      <h2>💡 <span data-t="f_wunsch"></span></h2>
-      <p class="hinweis" data-t="freiwillig"></p>
-      <textarea id="text" maxlength="800"></textarea>
-    </section>
-
-    <button type="submit" class="senden" id="senden" disabled data-t="senden"></button>
-    <p class="fehler" id="fehler" role="alert"></p>
-  </form>
-
-  <div class="danke" id="danke">
-    <h1><span data-t="danke"></span> ❤️</h1>
-    <p><span data-t="angekommen"></span> 🍀</p>
-    <div class="bewerten">
-      <p><b><span data-t="bitte_titel"></span> 🙏</b><br><span data-t="bitte_text"></span> ⭐</p>
-      <a class="senden" id="store-ios" data-ziel="ios" href="https://apps.apple.com/app/id6780292694?action=write-review">⭐ <span data-t="store_ios"></span></a>
-      <a class="senden" id="store-android" data-ziel="android" href="https://play.google.com/store/apps/details?id=de.linup.app">⭐ <span data-t="store_android"></span></a>
-    </div>
+<section class="seite an" id="start" aria-labelledby="t-start">
+  <div class="collage" aria-hidden="true">
+    <img class="a" src="bilder/tomate.jpg" alt="">
+    <img class="b" src="bilder/pancakes.jpg" alt="">
+    <img class="c" src="bilder/beeren.jpg" alt="">
+    <img class="s" src="bilder/symbol.png" alt="">
   </div>
+  <div class="mitte">
+    <h1 id="t-start">Gefällt dir Linup?</h1>
+    <p class="leise">Sei ehrlich. Wir hören zu.</p>
+  </div>
+  <div class="knoepfe">
+    <button class="knopf" type="button" data-gefaellt="ja">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
+      Ja, sehr
+    </button>
+    <button class="knopf weiss" type="button" data-gefaellt="nein">Nicht so richtig</button>
+  </div>
+</section>
 
-  <p class="fuss"><span data-t="fuss"></span> <a href="/impressum/" data-t="impressum"></a></p>
-</div>
+<section class="seite" id="text" aria-labelledby="t-text">
+  <div class="kopf">
+    <button class="zurueck" type="button" data-zurueck="start" aria-label="Zurück"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <div class="balken"><i style="width:50%"></i></div>
+  </div>
+  <div class="gruss">
+    <img id="gruss-bild" src="bilder/bowl.jpg" alt="" aria-hidden="true">
+    <b id="gruss-text">Schön, das freut uns!</b>
+  </div>
+  <h1 class="titel" id="t-text">Gibt es etwas, das du ändern würdest?</h1>
+  <label for="freitext" style="position:absolute;left:-9999px">Deine Antwort</label>
+  <textarea class="feld" id="freitext" maxlength="800" placeholder="Schreib es einfach rein …"></textarea>
+  <div class="mikro">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6c6c70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+    <span>Lieber sprechen? Tipp aufs Mikro der Tastatur.</span>
+  </div>
+  <div id="mailbox" hidden>
+    <label class="mail" for="mail" style="display:block">Willst du eine Antwort von uns?</label>
+    <div class="mailfeld">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6c6c70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><polyline points="22 6 12 13 2 6"/></svg>
+      <input id="mail" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="deine@mail.de (freiwillig)">
+    </div>
+    <p class="mailhinweis">Nur, damit wir dir antworten können.</p>
+  </div>
+  <div class="rest"></div>
+  <button class="knopf" type="button" id="text-weiter">Weiter</button>
+  <button class="still" type="button" id="text-ueber">Nein, passt alles</button>
+</section>
 
-<script src="texte.js"></script>
+<section class="seite" id="nutzung" aria-labelledby="t-nutzung">
+  <div class="kopf">
+    <button class="zurueck" type="button" data-zurueck="text" aria-label="Zurück"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <div class="balken"><i style="width:85%"></i></div>
+  </div>
+  <h1 class="titel" id="t-nutzung" style="margin-top:clamp(20px,4vh,34px)">Wie oft nutzt du Linup gerade?</h1>
+  <p class="leise" style="margin:10px 0 0;font-size:16px">Ein Tipp reicht.</p>
+  <div class="zeilen">
+    <button class="zeile" type="button" data-nutzung="taeglich">Jeden Tag</button>
+    <button class="zeile" type="button" data-nutzung="woche">Ein paar Mal pro Woche</button>
+    <button class="zeile" type="button" data-nutzung="selten">Selten</button>
+    <button class="zeile" type="button" data-nutzung="gar_nicht">Gerade gar nicht mehr</button>
+  </div>
+  <p class="fehler" id="fehler" role="alert"></p>
+</section>
+
+<section class="seite" id="danke" aria-labelledby="t-danke">
+  <div class="fotos" aria-hidden="true">
+    <div class="raster">
+      <img src="bilder/beeren.jpg" alt=""><img src="bilder/pancakes.jpg" alt="">
+      <img src="bilder/lachs.jpg" alt=""><img src="bilder/bowl.jpg" alt="">
+    </div>
+    <div class="verlauf"></div>
+    <div class="herz"><svg width="46" height="46" viewBox="0 0 24 24" fill="#000"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg></div>
+  </div>
+  <div class="dankekopf">
+    <h1 id="t-danke">Danke dir!</h1>
+    <p class="leise">Wir lesen jede Antwort selbst.</p>
+  </div>
+  <div id="store-teil">
+    <div class="pillen">
+      <span class="pille"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>10.000+ Nutzer</span>
+      <span class="pille"><svg width="16" height="16" viewBox="0 0 24 24" fill="#000" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>500+ Bewertungen</span>
+    </div>
+    <p class="bitte">Linup bleibt kostenlos und ohne Werbung. Hilfst du uns mit deiner Bewertung? Das bedeutet uns wirklich viel.</p>
+  </div>
+  <div class="rest"></div>
+  <div id="store-knoepfe" class="knoepfe">
+    <a class="knopf" id="store-ios" data-ziel="ios" href="https://apps.apple.com/app/id6780292694?action=write-review">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+      <span style="color:#fff">Im App Store bewerten</span>
+    </a>
+    <a class="knopf" id="store-android" data-ziel="android" href="https://play.google.com/store/apps/details?id=de.linup.app&amp;hl=de">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+      <span style="color:#fff">Bei Google Play bewerten</span>
+    </a>
+  </div>
+  <p class="klein">Stört dich etwas? <a href="mailto:lucassancar94@gmail.com?subject=Linup">Schreib uns</a></p>
+</section>
+
+<script src="logik.js"></script>
 <script>
 (function () {
   var URL_API = 'https://vbxahjnbcjmexqnxacxs.supabase.co/rest/v1/umfrage_antworten';
   var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZieGFoam5iY2ptZXhxbnhhY3hzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA1MTg4MDgsImV4cCI6MjA5NjA5NDgwOH0.NC5_FKULzVm2s6Zx16J-0vU3fgp4AayTlwD0T2Kc8gY';
+  var L = window.UMFRAGE_V3;
   var params = new URLSearchParams(location.search);
-  // Persoenlicher Code aus Push oder App-Karte: markiert nur "erledigt", nie die Antworten.
+
+  // Bis die Übersetzung steht, bekommen andere Sprachen die bisherige Umfrage.
+  var sprache = L.sprache(params.get('l'), navigator.languages || [navigator.language]);
+  if (sprache !== 'de') { location.replace('alt/' + location.search); return; }
+
   var code = /^[0-9a-f-]{36}$/i.test(params.get('e') || '') ? params.get('e') : null;
   var quelle = (params.get('q') || 'web').replace(/[^a-z0-9_-]/gi, '').slice(0, 32) || 'web';
-  // Sprache: aus der App (l), sonst Browser, sonst Englisch.
-  var TEXTE = window.UMFRAGE_TEXTE;
-  var sprache = (function () {
-    var wunsch = [params.get('l')].concat(navigator.languages || [navigator.language]);
-    for (var i = 0; i < wunsch.length; i++) {
-      var basis = String(wunsch[i] || '').toLowerCase().split(/[-_]/)[0];
-      if (TEXTE[basis]) return basis;
-    }
-    return 'en';
-  })();
-  var T = TEXTE[sprache];
-  document.documentElement.lang = sprache;
-  if (sprache === 'ar') document.documentElement.dir = 'rtl';
-  document.title = T.titel + ' 💬';
-  document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = T[el.dataset.t]; });
-  document.getElementById('text').placeholder = T.platzhalter;
-  if (sprache !== 'de') document.querySelector('[data-wert="fddb"]').remove();
-  var play = document.getElementById('store-android');
-  play.href += '&hl=' + sprache;
-  var antworten = { nutzung: null, hindernis: [], vorher: [], fehlt: [], empfehlung: null };
-  // Kontext kommt aus der App (Link-Parameter), nie Name oder Konto.
-  var plattform = /^(ios|android)$/.test(params.get('p') || '') ? params.get('p') : null;
+  var plattform = L.plattform(params.get('p'), navigator.userAgent);
   var tage = parseInt(params.get('t'), 10);
   var kontext = {
     plattform: plattform,
@@ -176,81 +196,99 @@
     ziel: /^(lose|maintain|gain|bulk)$/.test(params.get('z') || '') ? params.get('z') : null,
     sprache: sprache
   };
-  // Store-Knopf passend zur Plattform, ohne Angabe beide.
-  if (plattform === 'ios') document.getElementById('store-android').remove();
-  if (plattform === 'android') document.getElementById('store-ios').remove();
+  var A = { gefaellt: null, text: '', mail: '', nutzung: null };
+  var zustand = { teilGesendet: false, abgeschickt: false };
+  var sitzung = L.neueSitzung(window.crypto);
+  var zuletzt = null;
+  var $ = function (id) { return document.getElementById(id); };
 
-  var skala = document.getElementById('skala');
-  for (var i = 0; i <= 10; i++) {
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'chip'; b.dataset.wert = String(i); b.textContent = String(i);
-    skala.appendChild(b);
+  function zeige(id) {
+    document.querySelectorAll('.seite').forEach(function (s) { s.classList.toggle('an', s.id === id); });
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
 
-  function pruefen() {
-    // Pflicht: Frage 1 und 4, der Rest ist freiwillig.
-    document.getElementById('senden').disabled = !(antworten.nutzung && antworten.empfehlung !== null);
+  // Store-Knopf passend zum Handy, unbekannt: beide. Wer schon getippt hat, wird nicht noch einmal gebeten.
+  if (plattform === 'ios') $('store-android').remove();
+  if (plattform === 'android') $('store-ios').remove();
+  if (L.schonGetippt(window.localStorage)) { $('store-knoepfe').remove(); $('store-teil').remove(); }
+
+  document.querySelectorAll('[data-gefaellt]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      A.gefaellt = b.dataset.gefaellt; zuletzt = 'gefaellt';
+      var nein = A.gefaellt === 'nein';
+      $('gruss-text').textContent = nein ? 'Danke, dass du ehrlich bist.' : 'Schön, das freut uns!';
+      $('gruss-bild').src = nein ? 'bilder/lachs.jpg' : 'bilder/bowl.jpg';
+      $('t-text').textContent = nein ? 'Was müssten wir ändern, damit du glücklich bist?' : 'Gibt es etwas, das du ändern würdest?';
+      $('freitext').placeholder = nein ? 'Zum Beispiel: Ich tippe mein Frühstück jeden Tag neu …' : 'Schreib es einfach rein …';
+      $('text-ueber').textContent = nein ? 'Überspringen' : 'Nein, passt alles';
+      // E-Mail-Feld nur bei Nein und erst nach dem Satz in der Datenschutzerklärung (L.MAIL_AN).
+      $('mailbox').hidden = !(L.MAIL_AN && nein);
+      $('t-danke').textContent = nein ? 'Danke, wir kümmern uns darum.' : 'Danke dir!';
+      zeige('text');
+    });
+  });
+  $('freitext').addEventListener('input', function (e) { A.text = e.target.value; zuletzt = 'text'; });
+  $('mail').addEventListener('input', function (e) { A.mail = e.target.value; });
+  $('text-weiter').addEventListener('click', function () { zeige('nutzung'); });
+  $('text-ueber').addEventListener('click', function () { A.text = ''; $('freitext').value = ''; zeige('nutzung'); });
+  document.querySelectorAll('[data-zurueck]').forEach(function (b) {
+    b.addEventListener('click', function () { zeige(b.dataset.zurueck); });
+  });
+
+  function kopfzeilen() {
+    return { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
+  }
+  function daten(abgebrochen) {
+    return L.datenBauen(A, { kontext: kontext, sitzung: sitzung, abgebrochen: abgebrochen, zuletzt: zuletzt, mailAn: L.MAIL_AN });
   }
 
-  document.querySelectorAll('.frage[data-feld]').forEach(function (frage) {
-    var feld = frage.dataset.feld, art = frage.dataset.art;
-    frage.addEventListener('click', function (ev) {
-      var chip = ev.target.closest('.chip');
-      if (!chip) return;
-      var wert = chip.dataset.wert;
-      if (art === 'eins') {
-        frage.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
-        antworten[feld] = feld === 'empfehlung' ? Number(wert) : wert;
-      } else {
-        var liste = antworten[feld];
-        var an = liste.indexOf(wert) === -1;
-        if (an && art === 'drei' && liste.length >= 3) return;
-        antworten[feld] = an ? liste.concat(wert) : liste.filter(function (w) { return w !== wert; });
-        chip.setAttribute('aria-pressed', an ? 'true' : 'false');
-      }
-      pruefen();
+  // Letzte Frage: ein Tipp sendet ab.
+  document.querySelectorAll('[data-nutzung]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (zustand.abgeschickt) return;
+      A.nutzung = b.dataset.nutzung; zuletzt = 'nutzung';
+      document.querySelectorAll('[data-nutzung]').forEach(function (x) { x.classList.toggle('an', x === b); });
+      zustand.abgeschickt = true; $('fehler').textContent = '';
+      fetch(URL_API, { method: 'POST', keepalive: true, headers: kopfzeilen(), body: JSON.stringify({ quelle: quelle, antworten: daten(false) }) })
+        .then(function (r) {
+          if (!r.ok) throw new Error('http_' + r.status);
+          if (code) {
+            fetch(URL_API.replace('/umfrage_antworten', '/rpc/umfrage_erledigt'), {
+              method: 'POST', headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ p_code: code })
+            }).catch(function () {});
+          }
+          zeige('danke');
+        })
+        .catch(function () {
+          zustand.abgeschickt = false;
+          $('fehler').textContent = 'Das hat nicht geklappt. Bitte tipp gleich nochmal.';
+        });
     });
   });
 
-  // Klick auf "Bewerten" zaehlen (nur Plattform und Sprache), ob jemand wirklich bewertet, sieht nur der Store.
-  document.querySelectorAll('.bewerten a[data-ziel]').forEach(function (a) {
+  // Abbruch: einmal beim Verlassen senden, setzt umfrage_erledigt bewusst nicht.
+  function abbruch() {
+    if (!L.sollAbbruchSenden(zustand, A)) return;
+    zustand.teilGesendet = true;
+    try {
+      fetch(URL_API, { method: 'POST', keepalive: true, headers: kopfzeilen(), body: JSON.stringify({ quelle: quelle, antworten: daten(true) }) }).catch(function () {});
+    } catch (e) { /* Seite geht zu, nichts zu retten */ }
+  }
+  window.addEventListener('pagehide', abbruch);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') abbruch(); });
+
+  // Bewerten: Klick zählen (nur Plattform und Sprache), merken, Knopf bedankt sich.
+  document.querySelectorAll('#store-knoepfe a[data-ziel]').forEach(function (a) {
     a.addEventListener('click', function () {
-      fetch(URL_API.replace('/umfrage_antworten', '/umfrage_klicks'), {
-        method: 'POST', keepalive: true,
-        headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify({ ziel: a.dataset.ziel, sprache: sprache })
-      }).catch(function () {});
-    });
-  });
-
-  document.getElementById('form').addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    var knopf = document.getElementById('senden');
-    var fehler = document.getElementById('fehler');
-    knopf.disabled = true; knopf.textContent = T.sendet; fehler.textContent = '';
-    var text = document.getElementById('text').value.trim().slice(0, 800);
-    var daten = Object.assign({}, antworten, { text: text || null, kontext: kontext });
-    fetch(URL_API, {
-      method: 'POST',
-      headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ quelle: quelle, antworten: daten })
-    }).then(function (r) {
-      if (!r.ok) throw new Error('http_' + r.status);
-      if (code) {
-        // Fehler hier egal: Antwort ist gespeichert, schlimmstenfalls kommt noch ein Push.
-        fetch(URL_API.replace('/umfrage_antworten', '/rpc/umfrage_erledigt'), {
-          method: 'POST',
-          headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ p_code: code })
+      L.merkeGetippt(window.localStorage);
+      try {
+        fetch(URL_API.replace('/umfrage_antworten', '/umfrage_klicks'), {
+          method: 'POST', keepalive: true, headers: kopfzeilen(),
+          body: JSON.stringify({ ziel: a.dataset.ziel, sprache: sprache })
         }).catch(function () {});
-      }
-      document.getElementById('form').style.display = 'none';
-      document.getElementById('danke').style.display = 'block';
-      window.scrollTo(0, 0);
-    }).catch(function () {
-      fehler.textContent = T.fehler;
-      knopf.textContent = T.senden;
-      pruefen();
+      } catch (e) { /* Zählen ist Beiwerk */ }
+      setTimeout(function () { a.querySelector('span').textContent = 'Danke dir!'; }, 800);
     });
   });
 })();
