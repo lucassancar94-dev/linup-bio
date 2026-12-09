@@ -7,6 +7,11 @@
   var GETIPPT = 'linup_bewerten_getippt';
   var SPRACHEN = ['de', 'en', 'bg', 'cs', 'da', 'el', 'es', 'fr', 'hu', 'it', 'nl', 'pl', 'pt', 'ro', 'sv', 'tr'];
   var NUTZUNG = ['taeglich', 'woche', 'selten', 'gar_nicht'];
+  // Erinnern-Frage nach „Selten“ oder „Gar nicht“ (Lucas 09.12.2026). Den Link
+  // liniup://erinnerung versteht die App erst ab 1.2.21, aeltere bekommen die Frage nicht.
+  var ERINNERN_BEI = ['selten', 'gar_nicht'];
+  var ERINNERN_AB = [1, 2, 21];
+  var ANDROID_PAKET = 'de.linup.app';
 
   function kuerzen(text, max) {
     var t = String(text || '').trim().slice(0, max);
@@ -48,6 +53,7 @@
       sitzung: e.sitzung,
       abgebrochen: Boolean(e.abgebrochen)
     };
+    if (a.erinnern === 'ja' || a.erinnern === 'nein') d.erinnern = a.erinnern;
     if (e.mailAn && d.gefaellt === 'nein') d.email = mailOk(a.mail);
     if (e.abgebrochen) d.zuletzt_frage = e.zuletzt || null;
     return d;
@@ -56,6 +62,29 @@
   // Beim Verlassen nur einmal senden, nie nach oder waehrend dem regulaeren Absenden, nur mit Antwort.
   function sollAbbruchSenden(zustand, a) {
     return !zustand.teilGesendet && !zustand.abgeschickt && Boolean(a.gefaellt);
+  }
+
+  // Version „1.2.21“ mindestens ERINNERN_AB? Unbekannt oder kaputt: nein.
+  function versionAb(version, ab) {
+    var m = /^(\d+)\.(\d+)\.(\d+)$/.exec(String(version || ''));
+    if (!m) return false;
+    for (var i = 0; i < 3; i++) {
+      var n = Number(m[i + 1]);
+      if (n !== ab[i]) return n > ab[i];
+    }
+    return true;
+  }
+
+  // Nur am Handy mit der App ab 1.2.21, nur nach „Selten“ oder „Gar nicht“.
+  function erinnernAnbieten(nutzung, version, plattform) {
+    return ERINNERN_BEI.indexOf(nutzung) > -1 && (plattform === 'ios' || plattform === 'android') &&
+      versionAb(version, ERINNERN_AB);
+  }
+
+  // Android: intent-Link, den Chrome sicher an die App gibt. iPhone: das eigene Schema.
+  function erinnerungsLink(plattform) {
+    if (plattform === 'android') return 'intent://erinnerung#Intent;scheme=liniup;package=' + ANDROID_PAKET + ';end';
+    return 'liniup://erinnerung';
   }
 
   function neueSitzung(krypto) {
@@ -74,6 +103,7 @@
     MAIL_AN: MAIL_AN, TEXT_MAX: TEXT_MAX, NUTZUNG: NUTZUNG,
     sprache: sprache, plattform: plattform, mailOk: mailOk, datenBauen: datenBauen,
     sollAbbruchSenden: sollAbbruchSenden, neueSitzung: neueSitzung,
+    versionAb: versionAb, erinnernAnbieten: erinnernAnbieten, erinnerungsLink: erinnerungsLink,
     schonGetippt: schonGetippt, merkeGetippt: merkeGetippt
   };
 })(window);

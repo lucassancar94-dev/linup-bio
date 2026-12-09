@@ -20,6 +20,11 @@ a{color:var(--tinte);text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer}
 .seite{position:absolute;inset:0;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 22px);max-width:480px;margin:0 auto}
 .seite.an{display:flex}
+.glocke-mitte{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.glocke-mitte .titel{margin-top:clamp(18px,3.4vh,28px)}
+.glocke-mitte .leise{margin:12px 0 0;font-size:16px}
+.glocke{width:96px;height:96px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(0,0,0,.08);flex:none}
+.knoepfe-unten{display:flex;flex-direction:column;gap:10px}
 .kopf{display:flex;align-items:center;gap:12px;height:40px;flex:none}
 .zurueck{width:40px;height:40px;border-radius:999px;background:var(--flaeche);border:0;display:flex;align-items:center;justify-content:center;flex:none}
 .balken{flex:1;height:6px;border-radius:9px;background:var(--linie);overflow:hidden}
@@ -139,6 +144,23 @@ h1{margin:0;font-weight:800;letter-spacing:-.6px;line-height:1.12;font-size:clam
   <p class="fehler" id="fehler" role="alert"></p>
 </section>
 
+<section class="seite" id="erinnern" aria-labelledby="t-erinnern">
+  <div class="kopf">
+    <button class="zurueck" type="button" data-zurueck="nutzung" aria-label="Zurück"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <div class="balken"><i style="width:95%"></i></div>
+  </div>
+  <div class="glocke-mitte">
+    <div class="glocke" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+    <h1 class="titel" id="t-erinnern">Sollen wir dich einmal am Tag erinnern?</h1>
+    <p class="leise">Eine kurze Meldung am Abend. Abstellen geht jederzeit unter Mitteilungen.</p>
+  </div>
+  <p class="fehler" id="fehler-erinnern" role="alert"></p>
+  <div class="knoepfe-unten">
+    <button class="knopf" type="button" data-erinnern="ja">Ja, erinnert mich</button>
+    <button class="knopf weiss" type="button" data-erinnern="nein">Nein, danke</button>
+  </div>
+</section>
+
 <section class="seite" id="danke" aria-labelledby="t-danke">
   <div class="fotos" aria-hidden="true">
     <div class="raster">
@@ -196,7 +218,7 @@ h1{margin:0;font-weight:800;letter-spacing:-.6px;line-height:1.12;font-size:clam
     ziel: /^(lose|maintain|gain|bulk)$/.test(params.get('z') || '') ? params.get('z') : null,
     sprache: sprache
   };
-  var A = { gefaellt: null, text: '', mail: '', nutzung: null };
+  var A = { gefaellt: null, text: '', mail: '', nutzung: null, erinnern: null };
   var zustand = { teilGesendet: false, abgeschickt: false };
   var sitzung = L.neueSitzung(window.crypto);
   var zuletzt = null;
@@ -242,28 +264,46 @@ h1{margin:0;font-weight:800;letter-spacing:-.6px;line-height:1.12;font-size:clam
     return L.datenBauen(A, { kontext: kontext, sitzung: sitzung, abgebrochen: abgebrochen, zuletzt: zuletzt, mailAn: L.MAIL_AN });
   }
 
-  // Letzte Frage: ein Tipp sendet ab.
+  // Absenden der ganzen Antwort, danach Danke. fehlerFeld: wo ein Fehler steht.
+  function absenden(fehlerFeld) {
+    if (zustand.abgeschickt) return;
+    zustand.abgeschickt = true; $(fehlerFeld).textContent = '';
+    fetch(URL_API, { method: 'POST', keepalive: true, headers: kopfzeilen(), body: JSON.stringify({ quelle: quelle, antworten: daten(false) }) })
+      .then(function (r) {
+        if (!r.ok) throw new Error('http_' + r.status);
+        if (code) {
+          fetch(URL_API.replace('/umfrage_antworten', '/rpc/umfrage_erledigt'), {
+            method: 'POST', keepalive: true, headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ p_code: code })
+          }).catch(function () {});
+        }
+        zeige('danke');
+      })
+      .catch(function () {
+        zustand.abgeschickt = false;
+        $(fehlerFeld).textContent = 'Das hat nicht geklappt. Bitte tipp gleich nochmal.';
+      });
+  }
+
+  // Nutzung: ein Tipp sendet ab. Bei „Selten“ oder „Gar nicht“ (App ab 1.2.21) erst die Erinnern-Frage.
   document.querySelectorAll('[data-nutzung]').forEach(function (b) {
     b.addEventListener('click', function () {
       if (zustand.abgeschickt) return;
-      A.nutzung = b.dataset.nutzung; zuletzt = 'nutzung';
+      A.nutzung = b.dataset.nutzung; A.erinnern = null; zuletzt = 'nutzung';
       document.querySelectorAll('[data-nutzung]').forEach(function (x) { x.classList.toggle('an', x === b); });
-      zustand.abgeschickt = true; $('fehler').textContent = '';
-      fetch(URL_API, { method: 'POST', keepalive: true, headers: kopfzeilen(), body: JSON.stringify({ quelle: quelle, antworten: daten(false) }) })
-        .then(function (r) {
-          if (!r.ok) throw new Error('http_' + r.status);
-          if (code) {
-            fetch(URL_API.replace('/umfrage_antworten', '/rpc/umfrage_erledigt'), {
-              method: 'POST', headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' },
-              body: JSON.stringify({ p_code: code })
-            }).catch(function () {});
-          }
-          zeige('danke');
-        })
-        .catch(function () {
-          zustand.abgeschickt = false;
-          $('fehler').textContent = 'Das hat nicht geklappt. Bitte tipp gleich nochmal.';
-        });
+      if (L.erinnernAnbieten(A.nutzung, kontext.version, plattform)) { zuletzt = 'erinnern'; zeige('erinnern'); return; }
+      absenden('fehler');
+    });
+  });
+
+  // Erinnern: Ja oeffnet sofort die App (noch im Tipp, sonst blockt Android den Link),
+  // die App schaltet die Abend-Erinnerung ein. Die Antwort geht gleichzeitig raus.
+  document.querySelectorAll('[data-erinnern]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (zustand.abgeschickt) return;
+      A.erinnern = b.dataset.erinnern;
+      absenden('fehler-erinnern');
+      if (A.erinnern === 'ja') window.location.href = L.erinnerungsLink(plattform);
     });
   });
 
